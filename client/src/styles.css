@@ -581,3 +581,19 @@ img {
 .admin-list .text-button {
   flex-shrink: 0;
 }
+
+.admin-events {
+  margin-top: 1.5rem;
+}
+
+.moderation-list li {
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+}
+
+.moderation-list .owned-event-actions {
+  margin-top: .6rem;
+}
+
+@media (max-width: 35rem) {
+  .moderation-list li { grid-template-columns: minmax(0, 1fr); }
+}

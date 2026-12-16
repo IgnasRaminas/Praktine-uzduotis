@@ -2,12 +2,7 @@ import { useEffect, useState } from 'react';
 import { createOwnedEvent, deleteOwnedEvent, editOwnedEvent, fetchEventCategories, fetchOwnedEvents } from './api.js';
 import { EventForm } from './EventForm.jsx';
 import { formatEventDate } from './event-time.js';
-
-const statusLabels = {
-  pending: 'Laukia patvirtinimo',
-  approved: 'Patvirtintas',
-  blocked: 'Užblokuotas',
-};
+import { eventStatusLabels } from './event-status.js';
 
 export function OwnedEvents() {
   const [events, setEvents] = useState([]);
@@ -97,7 +92,7 @@ export function OwnedEvents() {
                   <h3>{event.title}</h3>
                   <p>{event.categoryName} · {event.location}</p>
                   <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
-                  <p className="owned-event-status">{statusLabels[event.status]}</p>
+                  <p className="owned-event-status">{eventStatusLabels[event.status]}</p>
                   {editing === null && (
                     <div className="owned-event-actions">
                       <button type="button" className="text-button" disabled={deleting !== null} onClick={() => {

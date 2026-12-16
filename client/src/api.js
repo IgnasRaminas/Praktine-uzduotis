@@ -118,3 +118,16 @@ export async function blockAdminUser(id) {
   const { user } = await requestJson(`/api/admin/users/${id}/block`, { method: 'PUT' });
   return user;
 }
+
+export async function fetchAdminEvents(signal) {
+  const { events } = await requestJson('/api/admin/events', { signal });
+  return events;
+}
+
+export function updateAdminEventStatus(id, status, version) {
+  return requestJson(`/api/admin/events/${id}/status`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, version }),
+  });
+}
