@@ -555,3 +555,9 @@ img {
 @media (max-width: 48rem) {
   .event-workspace { grid-template-columns: minmax(0, 1fr); }
 }
+
+.owned-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}

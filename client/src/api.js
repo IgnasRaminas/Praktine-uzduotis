@@ -75,10 +75,22 @@ export async function fetchOwnedEvents(signal) {
   return events;
 }
 
-export function createOwnedEvent(fields) {
-  return requestJson('/api/events', {
-    method: 'POST',
+function sendEvent(path, method, fields) {
+  return requestJson(path, {
+    method,
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
     body: fields,
   });
+}
+
+export function createOwnedEvent(fields) {
+  return sendEvent('/api/events', 'POST', fields);
+}
+
+export function editOwnedEvent(id, fields) {
+  return sendEvent(`/api/events/${id}`, 'PUT', fields);
+}
+
+export function deleteOwnedEvent(id) {
+  return requestJson(`/api/events/${id}`, { method: 'DELETE' });
 }
