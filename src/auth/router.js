@@ -3,7 +3,9 @@ import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../http/errors.js';
 import { logIn } from './login.js';
 import { registerUser } from './registration.js';
-import { sessionLifetimeSeconds } from './session-store.js';
+import { requireSession } from './require-session.js';
+import { clearSessionCookie, readSessionCookie, setSessionCookie } from './session-cookie.js';
+import { deleteSession } from './session-store.js';
 
 export const authRouter = express.Router();
 
@@ -18,7 +20,8 @@ const loginRateLimit = rateLimit({
 });
 
 function requireJson(request, _response, next) {
-  if (request.is('application/json') === false) {
+  const contentType = request.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+  if (contentType !== 'application/json') {
     return next(new HttpError(415, 'Užklausoje naudokite JSON formatą.'));
   }
 
@@ -32,12 +35,20 @@ authRouter.post('/register', requireJson, parseJson, async (request, response) =
 
 authRouter.post('/login', loginRateLimit, requireJson, parseJson, async (request, response) => {
   const { token, user } = await logIn(request.body ?? {});
-  response.cookie('miesto_renginiai_session', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: sessionLifetimeSeconds * 1000,
-  });
+  setSessionCookie(response, token);
   response.set('Cache-Control', 'no-store').json({ user });
+});
+
+authRouter.get('/me', requireSession, (request, response) => {
+  response.json({ user: request.user });
+});
+
+authRouter.post('/logout', requireJson, parseJson, async (request, response) => {
+  const token = readSessionCookie(request);
+  if (token) {
+    await deleteSession(token);
+  }
+
+  clearSessionCookie(response);
+  response.set('Cache-Control', 'no-store').status(204).end();
 });
