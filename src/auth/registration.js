@@ -1,16 +1,15 @@
-import validator from 'validator';
 import { HttpError } from '../http/errors.js';
 import { insertUser } from '../users/repository.js';
+import { isValidPassword, normalizeEmail } from './credentials.js';
 import { hashPassword } from './passwords.js';
 
 export async function registerUser({ email, password }) {
-  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  if (!validator.isEmail(normalizedEmail, { allow_utf8_local_part: false })) {
+  const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail) {
     throw new HttpError(422, 'Įveskite galiojantį el. pašto adresą.');
   }
 
-  const passwordLength = typeof password === 'string' ? Array.from(password).length : 0;
-  if (passwordLength < 15 || passwordLength > 128 || !password.isWellFormed() || !password.trim()) {
+  if (!isValidPassword(password)) {
     throw new HttpError(422, 'Įveskite 15–128 simbolių slaptažodį.');
   }
 

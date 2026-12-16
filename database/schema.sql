@@ -41,3 +41,12 @@ CREATE TABLE IF NOT EXISTS event_ratings (
   KEY event_ratings_event_index (event_id),
   CONSTRAINT event_ratings_event_fk FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_as_ci;
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  token_hash BINARY(32) NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  PRIMARY KEY (token_hash),
+  KEY user_sessions_user_index (user_id),
+  CONSTRAINT user_sessions_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE = InnoDB;
