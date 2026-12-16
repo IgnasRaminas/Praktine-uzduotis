@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getCurrentUser, logIn, logOut, register } from './api.js';
 import { OwnedEvents } from './OwnedEvents.jsx';
+import { AdminDirectory } from './AdminDirectory.jsx';
 
 export function AdminPage() {
   const [session, setSession] = useState({ status: 'loading' });
@@ -117,6 +118,7 @@ export function AdminPage() {
         </section>
       )}
       {session.user?.role === 'user' && <OwnedEvents />}
+      {session.user?.role === 'admin' && <AdminDirectory />}
       {error && <p className="account-error" role="alert">{error}</p>}
     </main>
   );

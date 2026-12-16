@@ -94,3 +94,27 @@ export function editOwnedEvent(id, fields) {
 export function deleteOwnedEvent(id) {
   return requestJson(`/api/events/${id}`, { method: 'DELETE' });
 }
+
+export async function fetchAdminCategories(signal) {
+  const { categories } = await requestJson('/api/admin/categories', { signal });
+  return categories;
+}
+
+export async function createAdminCategory(name) {
+  const { category } = await requestJson('/api/admin/categories', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  return category;
+}
+
+export async function fetchAdminUsers(signal) {
+  const { users } = await requestJson('/api/admin/users', { signal });
+  return users;
+}
+
+export async function blockAdminUser(id) {
+  const { user } = await requestJson(`/api/admin/users/${id}/block`, { method: 'PUT' });
+  return user;
+}

@@ -561,3 +561,23 @@ img {
   flex-wrap: wrap;
   gap: .75rem;
 }
+
+.admin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  padding-block: .65rem;
+  border-top: 1px solid var(--line);
+}
+
+.admin-list .text-button {
+  flex-shrink: 0;
+}
