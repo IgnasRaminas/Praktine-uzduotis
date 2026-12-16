@@ -1,10 +1,10 @@
 import { getDatabasePool } from '../database/pool.js';
 
-export async function insertUser(email, passwordHash) {
+export async function insertUser(email, passwordHash, role = 'user') {
   try {
     const [result] = await getDatabasePool().execute(
-      'INSERT INTO users (email, password_hash) VALUES (?, ?)',
-      [email, passwordHash],
+      'INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)',
+      [email, passwordHash, role],
     );
 
     return result.insertId;

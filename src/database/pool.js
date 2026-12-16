@@ -7,3 +7,9 @@ export function getDatabasePool() {
   pool ??= mysql.createPool(getDatabaseConfig());
   return pool;
 }
+
+export async function closeDatabasePool() {
+  const activePool = pool;
+  pool = undefined;
+  await activePool?.end();
+}
