@@ -1,12 +1,6 @@
 import { useState } from 'react';
 import { ratePublicEvent } from './api.js';
-import { eventTimeZone } from './event-time.js';
-
-const eventDate = new Intl.DateTimeFormat('lt-LT', {
-  dateStyle: 'long',
-  timeStyle: 'short',
-  timeZone: eventTimeZone,
-});
+import { formatEventDate } from './event-time.js';
 
 export function EventCard({ event }) {
   const [ratingCount, setRatingCount] = useState(event.ratingCount);
@@ -47,7 +41,7 @@ export function EventCard({ event }) {
         <dl className="event-card__details">
           <div>
             <dt>Laikas</dt>
-            <dd><time dateTime={event.startsAt}>{eventDate.format(new Date(event.startsAt))}</time></dd>
+            <dd><time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time></dd>
           </div>
           <div>
             <dt>Vieta</dt>

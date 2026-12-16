@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCurrentUser, logIn, logOut, register } from './api.js';
+import { OwnedEvents } from './OwnedEvents.jsx';
 
 export function AdminPage() {
   const [session, setSession] = useState({ status: 'loading' });
@@ -115,6 +116,7 @@ export function AdminPage() {
           </button>
         </section>
       )}
+      {session.user?.role === 'user' && <OwnedEvents />}
       {error && <p className="account-error" role="alert">{error}</p>}
     </main>
   );

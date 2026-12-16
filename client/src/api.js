@@ -69,3 +69,16 @@ export function logOut() {
     headers: { 'Content-Type': 'application/json' },
   });
 }
+
+export async function fetchOwnedEvents(signal) {
+  const { events } = await requestJson('/api/events/mine', { signal });
+  return events;
+}
+
+export function createOwnedEvent(fields) {
+  return requestJson('/api/events', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: fields,
+  });
+}

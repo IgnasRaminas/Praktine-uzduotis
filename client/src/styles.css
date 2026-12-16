@@ -477,3 +477,81 @@ img {
   opacity: .65;
   cursor: wait;
 }
+
+.event-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.workspace-panel {
+  width: 100%;
+  padding: clamp(1.15rem, 3vw, 2rem);
+}
+
+.workspace-panel h2 {
+  margin: 0 0 1.25rem;
+  font: 400 clamp(1.8rem, 4vw, 2.5rem) / 1 var(--display-font);
+  letter-spacing: -.04em;
+}
+
+.event-form fieldset {
+  display: grid;
+  gap: .85rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.event-form select {
+  min-height: 2.875rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.owned-event-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owned-event-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+  gap: .75rem;
+  padding-block: .8rem;
+  border-top: 1px solid var(--line);
+}
+
+.owned-event-list img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: .35rem;
+}
+
+.owned-event-list h3,
+.owned-event-list p {
+  margin: 0 0 .25rem;
+}
+
+.owned-event-list time {
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.owned-event-status,
+.workspace-error {
+  color: var(--accent-ink);
+}
+
+@media (max-width: 48rem) {
+  .event-workspace { grid-template-columns: minmax(0, 1fr); }
+}
