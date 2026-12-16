@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getCurrentUser, logIn, logOut, register } from './api.js';
+import { getCurrentUser, logIn, logOut, register, sessionExpiredEvent } from './api.js';
 import { OwnedEvents } from './OwnedEvents.jsx';
 import { AdminDirectory } from './AdminDirectory.jsx';
 import { AdminEvents } from './AdminEvents.jsx';
@@ -25,6 +25,20 @@ export function AdminPage() {
     );
     return () => controller.abort();
   }, [attempt]);
+
+  useEffect(() => {
+    if (!session.user) return;
+
+    function expireSession() {
+      setSession({ status: 'ready', user: null });
+      setRegistering(false);
+      setError('');
+      setNotice('Sesija baigėsi. Prisijunkite iš naujo.');
+    }
+
+    window.addEventListener(sessionExpiredEvent, expireSession);
+    return () => window.removeEventListener(sessionExpiredEvent, expireSession);
+  }, [session.user]);
 
   function switchForm() {
     setRegistering(!registering);
@@ -89,6 +103,19 @@ export function AdminPage() {
         <section className="account-panel">
           <h1>{session.user.role === 'admin' ? 'Administravimas' : 'Mano paskyra'}</h1>
           <p>Prisijungta kaip <strong>{session.user.email}</strong>.</p>
+          <nav className="account-navigation" aria-label="Paskyros skiltys">
+            {session.user.role === 'admin' ? (
+              <>
+                <a href="#admin-events">Renginių moderavimas</a>
+                <a href="#admin-directory">Kategorijos ir naudotojai</a>
+              </>
+            ) : (
+              <>
+                <a href="#create-event">Renginio forma</a>
+                <a href="#owned-events">Mano renginiai</a>
+              </>
+            )}
+          </nav>
           <button className="button" type="button" onClick={signOut} disabled={busy}>Atsijungti</button>
         </section>
       )}
@@ -119,7 +146,7 @@ export function AdminPage() {
         </section>
       )}
       {session.user?.role === 'user' && <OwnedEvents />}
-      {session.user?.role === 'admin' && <><AdminEvents /><AdminDirectory /></>}
+      {session.user?.role === 'admin' && <><AdminEvents /><div id="admin-directory"><AdminDirectory /></div></>}
       {error && <p className="account-error" role="alert">{error}</p>}
     </main>
   );

@@ -597,3 +597,16 @@ img {
 @media (max-width: 35rem) {
   .moderation-list li { grid-template-columns: minmax(0, 1fr); }
 }
+
+.account-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  margin: 0 0 1rem;
+  font-size: .9375rem;
+  font-weight: 650;
+}
+
+.account-navigation a {
+  text-underline-offset: .2em;
+}

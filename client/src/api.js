@@ -70,13 +70,26 @@ export function logOut() {
   });
 }
 
+export const sessionExpiredEvent = 'session-expired';
+
+async function requestPrivateJson(path, options) {
+  try {
+    return await requestJson(path, options);
+  } catch (error) {
+    if (error.status === 401 && !options?.signal?.aborted) {
+      window.dispatchEvent(new Event(sessionExpiredEvent));
+    }
+    throw error;
+  }
+}
+
 export async function fetchOwnedEvents(signal) {
-  const { events } = await requestJson('/api/events/mine', { signal });
+  const { events } = await requestPrivateJson('/api/events/mine', { signal });
   return events;
 }
 
 function sendEvent(path, method, fields) {
-  return requestJson(path, {
+  return requestPrivateJson(path, {
     method,
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
     body: fields,
@@ -92,16 +105,16 @@ export function editOwnedEvent(id, fields) {
 }
 
 export function deleteOwnedEvent(id) {
-  return requestJson(`/api/events/${id}`, { method: 'DELETE' });
+  return requestPrivateJson(`/api/events/${id}`, { method: 'DELETE' });
 }
 
 export async function fetchAdminCategories(signal) {
-  const { categories } = await requestJson('/api/admin/categories', { signal });
+  const { categories } = await requestPrivateJson('/api/admin/categories', { signal });
   return categories;
 }
 
 export async function createAdminCategory(name) {
-  const { category } = await requestJson('/api/admin/categories', {
+  const { category } = await requestPrivateJson('/api/admin/categories', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
@@ -110,22 +123,22 @@ export async function createAdminCategory(name) {
 }
 
 export async function fetchAdminUsers(signal) {
-  const { users } = await requestJson('/api/admin/users', { signal });
+  const { users } = await requestPrivateJson('/api/admin/users', { signal });
   return users;
 }
 
 export async function blockAdminUser(id) {
-  const { user } = await requestJson(`/api/admin/users/${id}/block`, { method: 'PUT' });
+  const { user } = await requestPrivateJson(`/api/admin/users/${id}/block`, { method: 'PUT' });
   return user;
 }
 
 export async function fetchAdminEvents(signal) {
-  const { events } = await requestJson('/api/admin/events', { signal });
+  const { events } = await requestPrivateJson('/api/admin/events', { signal });
   return events;
 }
 
 export function updateAdminEventStatus(id, status, version) {
-  return requestJson(`/api/admin/events/${id}/status`, {
+  return requestPrivateJson(`/api/admin/events/${id}/status`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status, version }),
