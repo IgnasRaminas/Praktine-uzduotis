@@ -23,7 +23,8 @@ export async function prepareEventPhoto(buffer) {
       .webp()
       .toBuffer();
 
-    return { id: randomUUID(), contents };
+    const id = randomUUID();
+    return { id, contents, path: `/api/events/photos/${id}` };
   } catch (error) {
     if (error instanceof HttpError) {
       throw error;
