@@ -409,3 +409,71 @@ img {
     grid-column: 1 / -1;
   }
 }
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(.55rem, 3vw, 1.5rem);
+}
+
+.account {
+  padding-block: clamp(2rem, 7vw, 5rem);
+}
+
+.account-panel {
+  width: min(100%, 33rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.account-panel h1 {
+  margin: 0 0 1.5rem;
+  font: 400 clamp(2.2rem, 6vw, 3.5rem) / 1 var(--display-font);
+  letter-spacing: -.05em;
+}
+
+.account-form {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: .75rem;
+}
+
+.account-form label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 650;
+}
+
+.account-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.875rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.account-hint {
+  margin: -.6rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.account-error {
+  width: min(100%, 33rem);
+  margin-inline: auto;
+  color: var(--accent-ink);
+}
+
+.account button:disabled {
+  opacity: .65;
+  cursor: wait;
+}

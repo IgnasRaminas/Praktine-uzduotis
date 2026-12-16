@@ -1,5 +1,6 @@
 import heroImage from './assets/city-evening.webp';
 import { EventList } from './EventList.jsx';
+import { AdminPage } from './AdminPage.jsx';
 
 function SiteHeader() {
   return (
@@ -9,7 +10,8 @@ function SiteHeader() {
         Miesto renginiai
       </a>
       <nav aria-label="Pagrindinė navigacija">
-        <a className="nav-link" href="#renginiai">Renginiai</a>
+        <a className="nav-link" href="/#renginiai">Renginiai</a>
+        <a className="nav-link" href="/admin">Paskyra</a>
       </nav>
     </header>
   );
@@ -38,14 +40,18 @@ function Hero() {
 }
 
 export function App() {
+  const isAdminPage = /^\/admin\/?$/.test(window.location.pathname);
+
   return (
     <>
-      <a className="skip-link" href="#events-title">Pereiti prie renginių</a>
+      <a className="skip-link" href={isAdminPage ? '#account-title' : '#events-title'}>Pereiti prie turinio</a>
       <SiteHeader />
-      <main>
-        <Hero />
-        <EventList />
-      </main>
+      {isAdminPage ? <AdminPage /> : (
+        <main>
+          <Hero />
+          <EventList />
+        </main>
+      )}
     </>
   );
 }

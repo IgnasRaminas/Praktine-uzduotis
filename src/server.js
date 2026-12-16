@@ -14,7 +14,9 @@ app.disable('x-powered-by');
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/events', eventsRouter);
-app.use(express.static(fileURLToPath(new URL('../client/dist/', import.meta.url))));
+const clientDirectory = fileURLToPath(new URL('../client/dist/', import.meta.url));
+app.use(express.static(clientDirectory));
+app.get('/admin', (_request, response) => response.sendFile('index.html', { root: clientDirectory }));
 app.use(handleHttpError);
 
 let database;

@@ -3,9 +3,12 @@ import { eventDayBounds } from './event-time.js';
 async function requestJson(path, options) {
   const response = await fetch(path, options);
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+    const body = await response.json().catch(() => null);
+    const error = new Error(body?.error?.message ?? 'Užklausos įvykdyti nepavyko.');
+    error.status = response.status;
+    throw error;
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 export async function fetchPublicEvents({ categoryId, day }, signal) {
@@ -31,4 +34,38 @@ export async function ratePublicEvent(eventId) {
     body: '{}',
   });
   return ratingCount;
+}
+
+export async function getCurrentUser(signal) {
+  try {
+    const { user } = await requestJson('/api/auth/me', { signal });
+    return user;
+  } catch (error) {
+    if (error.status === 401) return null;
+    throw error;
+  }
+}
+
+async function submitCredentials(action, credentials) {
+  const { user } = await requestJson(`/api/auth/${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(credentials),
+  });
+  return user;
+}
+
+export function register(credentials) {
+  return submitCredentials('register', credentials);
+}
+
+export function logIn(credentials) {
+  return submitCredentials('login', credentials);
+}
+
+export function logOut() {
+  return requestJson('/api/auth/logout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
