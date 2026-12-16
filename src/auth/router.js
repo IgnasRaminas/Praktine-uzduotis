@@ -1,6 +1,6 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { HttpError } from '../http/errors.js';
+import { parseJson, requireJson } from '../http/json.js';
 import { logIn } from './login.js';
 import { registerUser } from './registration.js';
 import { requireSession } from './require-session.js';
@@ -9,7 +9,6 @@ import { deleteSession } from './session-store.js';
 
 export const authRouter = express.Router();
 
-const parseJson = express.json({ limit: '8kb' });
 const loginRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -18,15 +17,6 @@ const loginRateLimit = rateLimit({
   skipSuccessfulRequests: true,
   message: { error: { message: 'Per daug bandymų prisijungti. Pabandykite vėliau.' } },
 });
-
-function requireJson(request, _response, next) {
-  const contentType = request.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
-  if (contentType !== 'application/json') {
-    return next(new HttpError(415, 'Užklausoje naudokite JSON formatą.'));
-  }
-
-  return next();
-}
 
 authRouter.post('/register', requireJson, parseJson, async (request, response) => {
   const user = await registerUser(request.body ?? {});
