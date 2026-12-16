@@ -277,3 +277,135 @@ img {
     margin-block: .85rem 1.2rem;
   }
 }
+
+.event-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 13rem) auto;
+  align-items: end;
+  justify-content: start;
+  gap: .75rem;
+  margin-bottom: 1.4rem;
+}
+
+.event-filters label {
+  display: grid;
+  gap: .35rem;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.event-filters select,
+.event-filters input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.875rem;
+  padding: .5rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+.event-filters select:disabled {
+  color: var(--muted);
+}
+
+.event-filters__actions,
+.event-filters__error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.event-filters__error {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.text-button {
+  min-height: 2.75rem;
+  padding: .25rem .125rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--accent-ink);
+}
+
+.event-card__heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .75rem;
+}
+
+.event-rating {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+}
+
+.event-rating__count {
+  color: var(--ink);
+  font-size: .9375rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-rating__button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #e6ceb1;
+  border-radius: .5rem;
+  background: #faeddb;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.event-rating__button:hover {
+  background: #f3ddbd;
+}
+
+.event-card__rating-error {
+  margin: .45rem 0 0;
+  color: var(--accent-ink);
+  font-size: .875rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 46rem) {
+  .event-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .event-filters__actions {
+    grid-column: 1 / -1;
+  }
+}
