@@ -2,25 +2,11 @@ import validator from 'validator';
 import { HttpError } from '../http/errors.js';
 import { normalizeSingleLine, parseId } from '../http/input.js';
 import { prepareEventPhoto } from './photo.js';
-import { deleteOwnedEvent, findManageablePhoto, insertEvent, updateOwnedEvent } from './repository.js';
+import { deleteOwnedEvent, findVisibleEventPhoto, insertEvent, updateOwnedEvent } from './repository.js';
+import { parseEventTime, toSqlUtcTime } from './time.js';
 
-const eventTimePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
 const invalidTimeMessage = 'Įveskite galiojantį renginio laiką su laiko juosta.';
 const eventNotFoundMessage = 'Renginys nerastas.';
-
-function normalizeEventTime(value) {
-  if (typeof value !== 'string' || !eventTimePattern.test(value) || !validator.isISO8601(value, { strict: true })) {
-    throw new HttpError(422, invalidTimeMessage);
-  }
-
-  const date = new Date(value);
-  const year = date.getUTCFullYear();
-  if (!Number.isFinite(year) || year < 1000 || year > 9999) {
-    throw new HttpError(422, invalidTimeMessage);
-  }
-
-  return date.toISOString().slice(0, 19).replace('T', ' ');
-}
 
 function readEventFields(fields) {
   const title = normalizeSingleLine(fields.title, 160);
@@ -33,7 +19,12 @@ function readEventFields(fields) {
     throw new HttpError(422, 'Pasirinkite renginio kategoriją.');
   }
 
-  const startsAt = normalizeEventTime(fields.startsAt);
+  const date = parseEventTime(fields.startsAt);
+  if (!date) {
+    throw new HttpError(422, invalidTimeMessage);
+  }
+
+  const startsAt = toSqlUtcTime(date).slice(0, 19);
   const location = normalizeSingleLine(fields.location, 200);
   if (!location) {
     throw new HttpError(422, 'Įveskite renginio vietą, ne ilgesnę nei 200 simbolių.');
@@ -104,7 +95,7 @@ export async function viewEventPhoto(photoId, user) {
     throw new HttpError(404, 'Nuotrauka nerasta.');
   }
 
-  const contents = await findManageablePhoto(photoId, user);
+  const contents = await findVisibleEventPhoto(photoId, user);
   if (!contents) {
     throw new HttpError(404, 'Nuotrauka nerasta.');
   }

@@ -1,5 +1,9 @@
 import { getDatabasePool, withTransaction } from '../database/pool.js';
 
+const eventSummaryColumns = `e.id, e.title, e.category_id AS categoryId, c.name AS categoryName,
+  DATE_FORMAT(e.starts_at, '%Y-%m-%dT%H:%i:%sZ') AS startsAt,
+  e.location, e.photo_path AS photoPath`;
+
 async function insertPhoto(connection, eventId, photo) {
   await connection.execute(
     'INSERT INTO event_photos (id, event_id, contents) VALUES (UUID_TO_BIN(?), ?, ?)',
@@ -36,11 +40,38 @@ export async function insertEvent(userId, event, photo) {
   });
 }
 
+export async function listPublicEvents({ categoryId, from, to }) {
+  const conditions = ["e.status = 'approved'"];
+  const values = [];
+
+  if (categoryId !== null) {
+    conditions.push('e.category_id = ?');
+    values.push(categoryId);
+  }
+  if (from !== null) {
+    conditions.push('e.starts_at >= ?');
+    values.push(from);
+  }
+  if (to !== null) {
+    conditions.push('e.starts_at < ?');
+    values.push(to);
+  }
+
+  const [events] = await getDatabasePool().execute(
+    `SELECT ${eventSummaryColumns}
+     FROM events AS e
+     JOIN categories AS c ON c.id = e.category_id
+     WHERE ${conditions.join(' AND ')}
+     ORDER BY e.starts_at, e.id`,
+    values,
+  );
+
+  return events;
+}
+
 export async function listOwnedEvents(userId) {
   const [events] = await getDatabasePool().execute(
-    `SELECT e.id, e.title, e.category_id AS categoryId, c.name AS categoryName,
-            DATE_FORMAT(e.starts_at, '%Y-%m-%dT%H:%i:%sZ') AS startsAt,
-            e.location, e.photo_path AS photoPath, e.status
+    `SELECT ${eventSummaryColumns}, e.status
      FROM events AS e
      JOIN categories AS c ON c.id = e.category_id
      WHERE e.user_id = ?
@@ -107,13 +138,13 @@ export async function deleteOwnedEvent(userId, eventId) {
   });
 }
 
-export async function findManageablePhoto(photoId, user) {
+export async function findVisibleEventPhoto(photoId, user) {
   const [[photo]] = await getDatabasePool().execute(
     `SELECT p.contents
      FROM event_photos AS p
      JOIN events AS e ON e.id = p.event_id
-     WHERE p.id = UUID_TO_BIN(?) AND (e.user_id = ? OR ?)`,
-    [photoId, user.id, user.role === 'admin'],
+     WHERE p.id = UUID_TO_BIN(?) AND (e.status = 'approved' OR e.user_id = ? OR ?)`,
+    [photoId, user?.id ?? null, user?.role === 'admin'],
   );
 
   return photo?.contents ?? null;

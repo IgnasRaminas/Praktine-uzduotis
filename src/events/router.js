@@ -1,14 +1,26 @@
 import express from 'express';
-import { requireSession } from '../auth/require-session.js';
+import { getSessionUser, requireSession } from '../auth/require-session.js';
+import { listCategories } from '../categories/repository.js';
+import { getPublicEvents } from './public.js';
 import { listOwnedEvents } from './repository.js';
 import { createEvent, editEvent, removeEvent, viewEventPhoto } from './service.js';
 import { parseEventForm } from './upload.js';
 
 export const eventsRouter = express.Router();
 
+eventsRouter.get('/', async (request, response) => {
+  const events = await getPublicEvents(request.query);
+  response.set('Cache-Control', 'no-store').json({ events });
+});
+
 eventsRouter.post('/', requireSession, parseEventForm, async (request, response) => {
   const event = await createEvent(request.user.id, request.body ?? {}, request.file?.buffer);
   response.status(201).json({ event });
+});
+
+eventsRouter.get('/categories', async (_request, response) => {
+  const categories = await listCategories();
+  response.json({ categories });
 });
 
 eventsRouter.get('/mine', requireSession, async (request, response) => {
@@ -16,8 +28,10 @@ eventsRouter.get('/mine', requireSession, async (request, response) => {
   response.json({ events });
 });
 
-eventsRouter.get('/photos/:photoId', requireSession, async (request, response) => {
-  const contents = await viewEventPhoto(request.params.photoId, request.user);
+eventsRouter.get('/photos/:photoId', async (request, response) => {
+  response.set('Cache-Control', 'no-store');
+  const user = await getSessionUser(request);
+  const contents = await viewEventPhoto(request.params.photoId, user);
   response.set('X-Content-Type-Options', 'nosniff').type('image/webp').send(contents);
 });
 
