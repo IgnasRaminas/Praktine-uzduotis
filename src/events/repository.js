@@ -58,7 +58,8 @@ export async function listPublicEvents({ categoryId, from, to }) {
   }
 
   const [events] = await getDatabasePool().execute(
-    `SELECT ${eventSummaryColumns}
+    `SELECT ${eventSummaryColumns},
+            (SELECT COUNT(*) FROM event_ratings AS r WHERE r.event_id = e.id) AS ratingCount
      FROM events AS e
      JOIN categories AS c ON c.id = e.category_id
      WHERE ${conditions.join(' AND ')}
@@ -148,4 +149,24 @@ export async function findVisibleEventPhoto(photoId, user) {
   );
 
   return photo?.contents ?? null;
+}
+
+export async function recordEventRating(eventId) {
+  return withTransaction(async (connection) => {
+    const [[event]] = await connection.execute(
+      "SELECT id FROM events WHERE id = ? AND status = 'approved' FOR UPDATE",
+      [eventId],
+    );
+    if (!event) {
+      return null;
+    }
+
+    await connection.execute('INSERT INTO event_ratings (event_id) VALUES (?)', [eventId]);
+    const [[{ ratingCount }]] = await connection.execute(
+      'SELECT COUNT(*) AS ratingCount FROM event_ratings WHERE event_id = ?',
+      [eventId],
+    );
+
+    return ratingCount;
+  });
 }
