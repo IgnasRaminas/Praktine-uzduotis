@@ -1,9 +1,10 @@
 import { HttpError } from '../http/errors.js';
+import { parseId } from '../http/input.js';
 import { blockRegularUser } from './repository.js';
 
 export async function blockUser(rawId) {
-  const id = Number(rawId);
-  if (!/^[1-9]\d*$/.test(rawId) || id > 0xffffffff) {
+  const id = parseId(rawId);
+  if (id === null) {
     throw new HttpError(400, 'Netinkamas naudotojo identifikatorius.');
   }
 

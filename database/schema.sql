@@ -33,6 +33,15 @@ CREATE TABLE IF NOT EXISTS events (
   CONSTRAINT events_category_fk FOREIGN KEY (category_id) REFERENCES categories (id)
 ) ENGINE = InnoDB DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_as_ci;
 
+CREATE TABLE IF NOT EXISTS event_photos (
+  id BINARY(16) NOT NULL,
+  event_id INT UNSIGNED NOT NULL,
+  contents MEDIUMBLOB NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY event_photos_event_unique (event_id),
+  CONSTRAINT event_photos_event_fk FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
 CREATE TABLE IF NOT EXISTS event_ratings (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   event_id INT UNSIGNED NOT NULL,

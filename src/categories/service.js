@@ -1,12 +1,10 @@
 import { HttpError } from '../http/errors.js';
+import { normalizeSingleLine } from '../http/input.js';
 import { insertCategory } from './repository.js';
 
 export async function createCategory(name) {
-  const normalizedName = typeof name === 'string' && name.isWellFormed()
-    ? name.trim().normalize('NFC')
-    : '';
-
-  if (!normalizedName || Array.from(normalizedName).length > 100 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(normalizedName)) {
+  const normalizedName = normalizeSingleLine(name, 100);
+  if (!normalizedName) {
     throw new HttpError(422, 'Įveskite kategorijos pavadinimą, ne ilgesnį nei 100 simbolių.');
   }
 

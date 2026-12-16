@@ -3,6 +3,7 @@ import express from 'express';
 import { adminRouter } from './admin/router.js';
 import { authRouter } from './auth/router.js';
 import { getDatabasePool } from './database/pool.js';
+import { eventsRouter } from './events/router.js';
 import { handleHttpError } from './http/errors.js';
 
 const app = express();
@@ -11,6 +12,7 @@ const port = Number(process.env.PORT || 3000);
 app.disable('x-powered-by');
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/events', eventsRouter);
 app.use(handleHttpError);
 
 let database;
