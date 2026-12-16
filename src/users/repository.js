@@ -25,3 +25,40 @@ export async function findUserCredentialsByEmail(email) {
 
   return users[0] ?? null;
 }
+
+export async function listRegularUsers() {
+  const [users] = await getDatabasePool().execute(
+    'SELECT id, email, is_blocked AS isBlocked FROM users WHERE role = ? ORDER BY email',
+    ['user'],
+  );
+
+  return users.map(({ id, email, isBlocked }) => ({ id, email, isBlocked: Boolean(isBlocked) }));
+}
+
+export async function blockRegularUser(id) {
+  const connection = await getDatabasePool().getConnection();
+
+  try {
+    await connection.beginTransaction();
+    const [[user]] = await connection.execute(
+      'SELECT id, email FROM users WHERE id = ? AND role = ? FOR UPDATE',
+      [id, 'user'],
+    );
+
+    if (!user) {
+      await connection.commit();
+      return null;
+    }
+
+    await connection.execute('UPDATE users SET is_blocked = TRUE WHERE id = ?', [id]);
+    await connection.execute('DELETE FROM user_sessions WHERE user_id = ?', [id]);
+    await connection.commit();
+
+    return { id: user.id, email: user.email, isBlocked: true };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}

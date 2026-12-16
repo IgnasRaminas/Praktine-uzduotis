@@ -4,6 +4,8 @@ import { listCategories } from '../categories/repository.js';
 import { createCategory } from '../categories/service.js';
 import { HttpError } from '../http/errors.js';
 import { parseJson, requireJson } from '../http/json.js';
+import { blockUser } from '../users/moderation.js';
+import { listRegularUsers } from '../users/repository.js';
 
 export const adminRouter = express.Router();
 
@@ -25,4 +27,14 @@ adminRouter.get('/categories', async (_request, response) => {
 adminRouter.post('/categories', requireJson, parseJson, async (request, response) => {
   const category = await createCategory(request.body?.name);
   response.status(201).json({ category });
+});
+
+adminRouter.get('/users', async (_request, response) => {
+  const users = await listRegularUsers();
+  response.json({ users });
+});
+
+adminRouter.put('/users/:id/block', async (request, response) => {
+  const user = await blockUser(request.params.id);
+  response.json({ user });
 });

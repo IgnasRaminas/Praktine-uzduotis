@@ -13,7 +13,8 @@ export async function createSession(userId) {
     `INSERT INTO user_sessions (token_hash, user_id, expires_at)
      SELECT ?, id, TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP())
      FROM users
-     WHERE id = ? AND is_blocked = FALSE`,
+     WHERE id = ? AND is_blocked = FALSE
+     FOR SHARE`,
     [hashSessionToken(token), sessionLifetimeSeconds, userId],
   );
 
