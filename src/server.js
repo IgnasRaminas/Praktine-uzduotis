@@ -1,11 +1,15 @@
 import { once } from 'node:events';
 import express from 'express';
+import { authRouter } from './auth/router.js';
 import { getDatabasePool } from './database/pool.js';
+import { handleHttpError } from './http/errors.js';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
 
 app.disable('x-powered-by');
+app.use('/api/auth', authRouter);
+app.use(handleHttpError);
 
 let database;
 
